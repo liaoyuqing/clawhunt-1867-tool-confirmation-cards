@@ -1,0 +1,14 @@
+# AC × 状态 × 期望值 × 实测值 × 证据文件
+# 逐行由 tools/screenshots.mjs 在 Chromium 1280x900（deviceScaleFactor=2）下实测后回填，非手写
+# 生成命令：npm run build && npm run preview(4187) 后另开终端 npm run shots
+AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
+AC1 | 状态=pending（默认 ?state=pending） | data-state=pending，标题「待确认」，确认执行与取消两按钮均可点 | data-state=pending，buttons confirm=1 reject=1，button class 无 t-is-disabled | docs/screenshots/state-pending.png
+AC1 | 状态=pending 参数表单展开 | 四种类型各渲染对应控件：enum×2 integer×1 date×1 string×1 | param rows=5，enum rows=2，integer rows=1，date rows=1 | docs/screenshots/state-pending-param-form.png
+AC3 | 状态=pending 枚举字段展开 | 枚举渲染为下拉框，选项集合等于 params_schema 的 enum 值 | 下拉展开 option 数=4，labels=会员转介绍/活动报名/来电咨询/合作方引荐，输入框 readonly | docs/screenshots/state-pending-enum-dropdown.png
+AC3 | 状态=pending 整数字段输入 1.5 | 拒收小数，值不变并给出错误提示，确认按钮禁用 | 错误文案「预估金额（分）只能填整数，不能填小数」，error 元素数=1，button class 含 t-is-disabled | docs/screenshots/state-pending-integer-reject.png
+AC2 | 状态=pending 连点「确认执行」 | 一次 dblclick 手势只发出 1 个确认请求，卡片转为复核进度卡 | 确认接口计数 0→1，卡片 data-state=pending→reviewing，确认按钮渲染数=0 | docs/screenshots/state-pending-after-confirm.png
+AC1 | 状态=reviewing（?state=reviewing） | 显示复核条目编号、待复核、复核人角色、「查看草稿」，且无确认按钮 | data-state=reviewing，id=复核条目 RV-2026-0418，status=待复核，role=运营复核员，confirm button present=0 | docs/screenshots/state-reviewing.png
+AC1 | 状态=approved（?state=approved） | 状态显示「已通过」，给出查看草稿跳转 | data-state=approved，status=已通过，draft href=/workbench/reviews/RV-2026-0418 | docs/screenshots/state-approved.png
+AC1 | 状态=rejected（?state=rejected） | 状态显示「已驳回」并展示驳回原因 | data-state=rejected，status=已驳回，reason=驳回原因：预估金额与会员等级对应的档位不一致，请核对后重新发起 | docs/screenshots/state-rejected.png
+AC1 | 状态=expired（?state=expired） | 显示「已过期，请重新发起」，确认执行与取消均不可点 | data-state=expired，note=已过期，请重新发起，confirm class 含 t-is-disabled | docs/screenshots/state-expired.png
+AC4 | useReviewPolling 第 60 次 | 5 秒一次，第 60 次后停止并不再请求，界面提示稍后在复核页查看 | POLL_INTERVAL_MS=5000，POLL_MAX_ATTEMPTS=60，60 次后 exhausted=true，再推进 5000x20 请求数仍=60 | tests/polling-60.spec.tsx（无截图，单元测试断言）

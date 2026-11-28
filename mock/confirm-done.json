@@ -1,0 +1,16 @@
+{
+  "event_id": "evt-7f3c1a02",
+  "tool_name": "crm.lead.create_preliminary",
+  "tool_label": "发起线索初判",
+  "target": {
+    "kind": "member_company",
+    "id": "mc-000482",
+    "label": "会员企业 482 · 星屿智造（虚构样本）",
+    "route": "/workbench/members/mc-000482"
+  },
+  "params_schema": [],
+  "params": {},
+  "created_at": "2026-11-28T09:52:00.000Z",
+  "expires_at": "2026-11-28T10:02:00.000Z",
+  "confirmed": true
+}

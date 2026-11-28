@@ -1,0 +1,18 @@
+# AC4 复核状态轮询到第 60 次后停止，并提示稍后在复核页查看
+# 来源：tests/polling-60.spec.tsx（7 个用例，vitest 单元测试 + 假时钟）
+# 复跑命令：npx vitest run tests/polling-60.spec.tsx
+
+file=tests/polling-60.spec.tsx
+cases=7
+result=7 passed
+
+constant=POLL_INTERVAL_MS 5000
+constant=POLL_MAX_ATTEMPTS 60
+case=推进 5000ms 请求数=1；再 5000ms 请求数=2；再 10000ms 请求数=4
+case=推进 5000*59 请求数=59 exhausted=false
+case=再推进 5000 请求数=60 attempts=60 exhausted=true
+case=上限后再推进 5000*20 请求数仍=60
+case=第 60 次后 polling=false error=null review.status=pending
+case=状态转 approved 时第 3 次请求后停止，再推进 5000*10 请求数仍=3
+case=卸载后再推进 5000*10 请求数仍=1
+case=进度卡文案 已轮询 60 次...请稍后在复核页查看

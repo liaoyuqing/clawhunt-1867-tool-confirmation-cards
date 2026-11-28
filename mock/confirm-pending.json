@@ -1,0 +1,88 @@
+{
+  "event_id": "evt-7f3c1a02",
+  "tool_name": "crm.lead.create_preliminary",
+  "tool_label": "发起线索初判",
+  "target": {
+    "kind": "member_company",
+    "id": "mc-000482",
+    "label": "会员企业 482 · 星屿智造（虚构样本）",
+    "route": "/workbench/members/mc-000482"
+  },
+  "params_schema": [
+    {
+      "key": "lead_source",
+      "label": "线索来源",
+      "type": "enum",
+      "required": true,
+      "options": [
+        {
+          "value": "member_referral",
+          "label": "会员转介绍"
+        },
+        {
+          "value": "event_signup",
+          "label": "活动报名"
+        },
+        {
+          "value": "inbound_call",
+          "label": "来电咨询"
+        },
+        {
+          "value": "partner_intro",
+          "label": "合作方引荐"
+        }
+      ]
+    },
+    {
+      "key": "intent_level",
+      "label": "意向等级",
+      "type": "enum",
+      "required": true,
+      "options": [
+        {
+          "value": "A",
+          "label": "A 级（三个月内有明确预算）"
+        },
+        {
+          "value": "B",
+          "label": "B 级（有需求待立项）"
+        },
+        {
+          "value": "C",
+          "label": "C 级（仅了解）"
+        }
+      ]
+    },
+    {
+      "key": "estimated_deal_cents",
+      "label": "预估金额（分）",
+      "type": "integer",
+      "required": false,
+      "min": 0,
+      "max": 999999999,
+      "hint": "以「分」为整数，不填小数"
+    },
+    {
+      "key": "follow_up_date",
+      "label": "计划跟进日期",
+      "type": "date",
+      "required": false
+    },
+    {
+      "key": "note",
+      "label": "初判说明",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "params": {
+    "lead_source": "member_referral",
+    "intent_level": "B",
+    "estimated_deal_cents": 48000000,
+    "follow_up_date": "2026-12-08",
+    "note": "会员转介绍，对方希望先了解产业资源对接的准入条件"
+  },
+  "created_at": "2026-11-28T09:52:00.000Z",
+  "expires_at": "2026-11-28T10:02:00.000Z",
+  "confirmed": false
+}

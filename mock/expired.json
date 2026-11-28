@@ -1,0 +1,8 @@
+{
+  "state": "expired",
+  "event_id": "evt-91b0d7e4",
+  "tool_label": "发起资源对接意向",
+  "expired_at": "2026-11-28T08:40:00.000Z",
+  "reason": "超过 10 分钟未处理",
+  "hint": "已过期，请重新发起"
+}
