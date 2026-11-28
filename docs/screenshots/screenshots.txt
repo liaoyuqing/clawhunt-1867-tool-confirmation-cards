@@ -1,0 +1,11 @@
+# 截图清单（9 张，均为 1280x900 视口、deviceScaleFactor=2、fullPage）
+# 其中 5 张对应验收标准 1 的 5 种状态：state-pending / state-reviewing / state-approved / state-rejected / state-expired
+state-pending.png                 状态 1/5 待确认：确认执行 + 取消两按钮、参数摘要、不对外发送提示、剩余 09:59 自动失效
+state-pending-param-form.png      待确认态展开「修改参数」：枚举下拉、整数、日期、字符串四类字段齐备
+state-pending-enum-dropdown.png   枚举字段展开下拉：会员转介绍 / 活动报名 / 来电咨询 / 合作方引荐
+state-pending-integer-reject.png  整数字段输入 1.5 被拒：红框 + 「预估金额（分）只能填整数，不能填小数」，确认按钮禁用
+state-pending-after-confirm.png   连点确认后：卡片已转为复核进度卡，右上计数「确认接口：1 次」
+state-reviewing.png               状态 2/5 已确认待复核：复核条目 RV-2026-0418、待复核、运营复核员、查看草稿
+state-approved.png                状态 3/5 已通过：状态标签「已通过」+ 通过说明 + 查看草稿
+state-rejected.png                状态 4/5 已驳回：状态标签「已驳回」+ 驳回原因
+state-expired.png                 状态 5/5 已过期：「已过期，请重新发起」，两按钮均禁用

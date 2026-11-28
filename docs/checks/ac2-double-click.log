@@ -1,0 +1,17 @@
+# AC2 快速连点「确认执行」两次只发出 1 个请求
+# 来源：tests/double-click-once.spec.tsx（4 个用例，vitest 组件测试）
+# 复跑命令：npx vitest run tests/double-click-once.spec.tsx
+
+file=tests/double-click-once.spec.tsx
+cases=4
+result=4 passed
+
+case=同步连点两次(同一个事件循环) confirm_calls=1 expected=1
+case=加载态内再点一次 confirm_calls=1 expected=1 button_class_contains=t-is-loading button_text=提交中
+case=同步连点「取消」两次 reject_calls=1 expected=1 confirm_calls=0
+case=已确认待复核卡片 确认按钮渲染数量=0 confirm_calls=0
+
+browser_check=playwright dblclick 手势（一次 dblclick 触发两次 click）
+browser_confirm_calls=1
+browser_card_state_after=reviewing
+evidence=docs/checks/ac1-five-states.log 中 "confirm calls = 1" 与 "state after double click = reviewing"

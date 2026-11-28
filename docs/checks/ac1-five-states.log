@@ -1,0 +1,39 @@
+pending data-state=pending
+pending buttons confirm=1 reject=1
+pending notice=确认后将生成草稿并进入复核队列，不会对外发送
+screenshot state-pending.png
+param rows=5
+enum rows=2 integer rows=1 date rows=1
+screenshot state-pending-param-form.png
+enum options=4
+enum option labels=会员转介绍/活动报名/来电咨询/合作方引荐
+screenshot state-pending-enum-dropdown.png
+integer reject visible=1
+integer error text=预估金额（分）只能填整数，不能填小数
+screenshot state-pending-integer-reject.png
+integer error cleared=true
+confirm enabled after valid integer=true
+confirm counter before double click: 确认接口：0 次
+pre-dblclick button class=t-button t-button--theme-primary t-button--variant-base
+pre-dblclick error count=0
+confirm counter after double click: 确认接口：1 次
+confirm calls = 1
+state after double click = reviewing
+screenshot state-pending-after-confirm.png
+reviewing data-state=reviewing
+reviewing id=复核条目 RV-2026-0418 status=待复核
+reviewing role=运营复核员
+reviewing confirm button present=0
+screenshot state-reviewing.png
+approved data-state=approved
+approved status=已通过
+approved draft href=/workbench/reviews/RV-2026-0418
+screenshot state-approved.png
+rejected data-state=rejected
+rejected status=已驳回
+rejected reason=驳回原因：预估金额与会员等级对应的档位不一致，请核对后重新发起
+screenshot state-rejected.png
+expired data-state=expired
+expired note=已过期，请重新发起
+expired confirm disabled=t-button t-button--theme-primary t-button--variant-base t-is-disabled
+screenshot state-expired.png

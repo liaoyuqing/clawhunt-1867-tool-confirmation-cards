@@ -1,0 +1,6 @@
+# 运行环境实测
+node_version=v26.13.1
+npm_version=11.20.0
+os=Windows (本机开发环境)
+npm_registry=https://registry.npmmirror.com/
+playwright_browser=chromium-1255 (headless)

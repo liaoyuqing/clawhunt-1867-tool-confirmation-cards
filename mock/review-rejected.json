@@ -1,0 +1,9 @@
+{
+  "review_id": "RV-2026-0418",
+  "status": "rejected",
+  "reviewer_role": "运营复核员",
+  "draft_id": "DR-2026-0418",
+  "draft_route": "/workbench/reviews/RV-2026-0418",
+  "reject_reason": "预估金额与会员等级对应的档位不一致，请核对后重新发起",
+  "updated_at": "2026-11-28T10:02:05.000Z"
+}

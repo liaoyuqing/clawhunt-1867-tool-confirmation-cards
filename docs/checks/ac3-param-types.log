@@ -1,0 +1,19 @@
+# AC3 参数表单：枚举字段渲染为下拉框、整数字段拒绝小数
+# 来源：tests/param-types.spec.tsx（7 个用例，vitest 组件测试）
+# 复跑命令：npx vitest run tests/param-types.spec.tsx
+
+file=tests/param-types.spec.tsx
+cases=7
+result=7 passed
+
+case=枚举字段 lead_source data-param-type=enum select_root=.t-select input_readonly=true editable_inputs_in_row=0 popup_options=3
+case=枚举选中写回 payload_lead_source=event_signup typeof=string
+case=整数字段输入 "1.5" 值保持=4800000 错误文案=预估金额（分）只能填整数，不能填小数
+case=整数字段输入 "3.75" 值保持=4800000 错误文案同上
+case=整数字段输入 "3600" typeof=number 无错误
+case=整数文本判定 合法="3","-12","0"," 42 " 非法="1.5","0.0","1e5","1,000","三"
+case=日期判定 合法=2026-12-08 非法=2026-02-30,2026-13-01,26-12-08；string 字段可输入中文；未知类型 boolean 降级只读不崩溃
+
+ui_measure=docs/checks/ac1-five-states.log 中 param rows=5 enum rows=2 integer rows=1 date rows=1
+ui_measure=枚举下拉展开后 option labels=会员转介绍/活动报名/来电咨询/合作方引荐（4 个）
+screenshots=docs/screenshots/state-pending-param-form.png, docs/screenshots/state-pending-enum-dropdown.png, docs/screenshots/state-pending-integer-reject.png
