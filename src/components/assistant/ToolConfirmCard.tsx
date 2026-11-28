@@ -11,6 +11,7 @@ import {
   POLL_INTERVAL_MS,
   POLL_MAX_ATTEMPTS,
 } from "../../types";
+import { ConfirmRejectedError } from "../../types";
 import type {
   CardState,
   ConfirmApi,
@@ -65,6 +66,7 @@ export function ToolConfirmCard({
   const [submitting, setSubmitting] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const [serverExpired, setServerExpired] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // 同步守卫：连点两次时第二次在第一次的 await 之前就被挡掉
@@ -79,7 +81,8 @@ export function ToolConfirmCard({
 
   const waiting = review === null && !cancelled;
   const timer = useConfirmationTimer(expiresAt, now, 1000, waiting);
-  const expired = waiting && timer.expired;
+  // 过期判定：客户端倒计时只用于提示，服务端拒绝时以服务端为准（serverExpired）
+  const expired = waiting && (timer.expired || serverExpired);
 
   const polling = useReviewPolling({
     reviewId: review?.review_id ?? null,
@@ -111,10 +114,18 @@ export function ToolConfirmCard({
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const result = await api.confirm(event.event_id, params);
+      const result = await api.confirm(event.event_id, params, event.expires_at);
       setReview(result.review);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "确认失败，请重试");
+      if (err instanceof ConfirmRejectedError && err.code === "expired") {
+        // 服务端判定已过期：以服务端为准，直接把卡片置为过期态
+        setServerExpired(true);
+        setSubmitError(null);
+      } else if (err instanceof ConfirmRejectedError && err.code === "already_confirmed") {
+        setSubmitError("该操作已被确认过，不会重复执行");
+      } else {
+        setSubmitError(err instanceof Error ? err.message : "确认失败，请重试");
+      }
     } finally {
       confirmInFlight.current = false;
       setSubmitting(false);
@@ -163,6 +174,7 @@ export function ToolConfirmCard({
         exhausted={polling.exhausted}
         polling={polling.polling}
         intervalSeconds={Math.round(pollIntervalMs / 1000)}
+        pollingError={polling.error}
         onOpenDraft={onOpenDraft}
       />
     );

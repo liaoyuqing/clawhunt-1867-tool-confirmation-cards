@@ -15,7 +15,10 @@ export interface ReviewPolling {
   attempts: number;
   exhausted: boolean;
   polling: boolean;
+  /** 最近一次轮询错误；成功一次即清空。轮询继续，不因单次失败终止 */
   error: string | null;
+  /** 累计失败次数，用于诊断 */
+  errorCount: number;
 }
 
 /**
@@ -34,6 +37,7 @@ export function useReviewPolling({
   const [attempts, setAttempts] = useState(0);
   const [exhausted, setExhausted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCount, setErrorCount] = useState(0);
 
   const attemptsRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,6 +71,7 @@ export function useReviewPolling({
     setAttempts(0);
     setExhausted(false);
     setError(null);
+    setErrorCount(0);
 
     const schedule = () => {
       timerRef.current = setTimeout(tick, intervalMs);
@@ -89,7 +94,9 @@ export function useReviewPolling({
         }
       } catch (err) {
         if (!aliveRef.current) return;
+        // 单次失败不终止轮询，只记录错误；下一次成功会清空
         setError(err instanceof Error ? err.message : "复核状态获取失败");
+        setErrorCount((n) => n + 1);
       }
       if (attempt >= maxAttempts) {
         doneRef.current = true;
@@ -107,5 +114,5 @@ export function useReviewPolling({
   }, [enabled, reviewId, intervalMs, maxAttempts, clearTimer]);
 
   const polling = enabled && !!reviewId && !exhausted && !doneRef.current;
-  return { review, attempts, exhausted, polling, error };
+  return { review, attempts, exhausted, polling, error, errorCount };
 }

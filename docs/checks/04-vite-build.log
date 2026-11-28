@@ -1,10 +1,14 @@
+
+> clawhunt-1867-tool-confirmation-cards@1.0.0 build
+> tsc --noEmit && vite build
+
 vite v5.4.21 building for production...
 transforming...
 ✓ 3904 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                   0.58 kB │ gzip:   0.44 kB
-dist/assets/index-BQPVG-tx.css  164.69 kB │ gzip:  17.57 kB
-dist/assets/index-CbzQBgS3.js   471.63 kB │ gzip: 148.10 kB
-✓ built in 25.34s
+dist/assets/index-2tgbbx4k.css  164.82 kB │ gzip:  17.58 kB
+dist/assets/index-CxpUrwTi.js   472.58 kB │ gzip: 148.56 kB
+✓ built in 26.00s
 BUILD_EXIT=0

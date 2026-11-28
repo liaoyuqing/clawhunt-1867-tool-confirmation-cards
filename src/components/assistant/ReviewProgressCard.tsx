@@ -8,6 +8,8 @@ export interface ReviewProgressCardProps {
   maxAttempts: number;
   exhausted: boolean;
   polling: boolean;
+  /** 最近一次轮询失败的原因；不为空时给出可读提示并说明会自动重试 */
+  pollingError?: string | null;
   intervalSeconds?: number;
   onOpenDraft?: (review: ReviewItem) => void;
 }
@@ -24,6 +26,7 @@ export function ReviewProgressCard({
   maxAttempts,
   exhausted,
   polling,
+  pollingError = null,
   intervalSeconds = 5,
   onOpenDraft,
 }: ReviewProgressCardProps) {
@@ -68,6 +71,12 @@ export function ReviewProgressCard({
       {review.status === "approved" ? (
         <p className="review-card__ok" data-testid="approved-note">
           复核已通过，草稿已进入可编辑状态，仍不会对外发送。
+        </p>
+      ) : null}
+
+      {review.status === "pending" && pollingError ? (
+        <p className="review-card__poll-error" data-testid="polling-error" role="status">
+          复核状态暂时取不到（{pollingError}），会在下一轮自动重试；也可以直接打开复核页查看。
         </p>
       ) : null}
 

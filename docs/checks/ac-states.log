@@ -11,4 +11,7 @@ AC1 | 状态=reviewing（?state=reviewing） | 显示复核条目编号、待复
 AC1 | 状态=approved（?state=approved） | 状态显示「已通过」，给出查看草稿跳转 | data-state=approved，status=已通过，draft href=/workbench/reviews/RV-2026-0418 | docs/screenshots/state-approved.png
 AC1 | 状态=rejected（?state=rejected） | 状态显示「已驳回」并展示驳回原因 | data-state=rejected，status=已驳回，reason=驳回原因：预估金额与会员等级对应的档位不一致，请核对后重新发起 | docs/screenshots/state-rejected.png
 AC1 | 状态=expired（?state=expired） | 显示「已过期，请重新发起」，确认执行与取消均不可点 | data-state=expired，note=已过期，请重新发起，confirm class 含 t-is-disabled | docs/screenshots/state-expired.png
-AC4 | useReviewPolling 第 60 次 | 5 秒一次，第 60 次后停止并不再请求，界面提示稍后在复核页查看 | POLL_INTERVAL_MS=5000，POLL_MAX_ATTEMPTS=60，60 次后 exhausted=true，再推进 5000x20 请求数仍=60 | tests/polling-60.spec.tsx（无截图，单元测试断言）
+AC4 | useReviewPolling 第 60 次 | 5 秒一次，第 60 次后停止并不再请求，界面提示稍后在复核页查看 | POLL_INTERVAL_MS=5000，POLL_MAX_ATTEMPTS=60，60 次后 exhausted=true，再推进 5000x20 请求数仍=60 | docs/screenshots/state-reviewing.png（轮询中）+ tests/polling-60.spec.tsx（7 用例，单元测试断言）
+AC4 | 轮询单次失败 | 单次失败不终止轮询，界面提示会在下一轮自动重试，仍在第 60 次停止 | mock 第 3 次起失败：出现 polling-error「复核状态暂时取不到」，getReview 总次数=60，polling-note 含「稍后在复核页查看」，之后 5 个周期不再请求 | tests/polling-error.spec.tsx（1 用例）
+安全加固 | 服务端按 expires_at 判定过期 | 客户端时钟被拨出窗口期时，确认仍被服务端拒绝，卡片置 expired，且不产生复核条目 | 服务端时钟 +11 分钟、客户端时钟停在创建时刻：confirm 调用 1 次、data-state=expired、reviews.size=0 | tests/expire-10min.spec.tsx（8 用例）
+安全加固 | 同一 event_id 重复确认 | 服务端幂等：只生成 1 条复核条目 | 同一 event_id 二次确认返回原 review_id，reviews.size=1 | tests/expire-10min.spec.tsx（8 用例）

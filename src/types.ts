@@ -60,8 +60,24 @@ export interface ConfirmResult {
   review: ReviewItem;
 }
 
+/** 服务端拒绝确认的原因码：卡片已过期 / 已被确认过 / 事件不存在 */
+export type ConfirmErrorCode = "expired" | "already_confirmed" | "not_found";
+
+export class ConfirmRejectedError extends Error {
+  readonly code: ConfirmErrorCode;
+  constructor(code: ConfirmErrorCode, message: string) {
+    super(message);
+    this.name = "ConfirmRejectedError";
+    this.code = code;
+  }
+}
+
 export interface ConfirmApi {
-  confirm(eventId: string, params: ParamValues): Promise<ConfirmResult>;
+  /**
+   * 过期与否以服务端为准：客户端时钟偏移时，服务端仍按事件的 expires_at 拒绝。
+   * event 的 expires_at 是唯一事实源（服务端下发），前端不自行推算有效期。
+   */
+  confirm(eventId: string, params: ParamValues, expiresAt: string): Promise<ConfirmResult>;
   reject(eventId: string): Promise<{ ok: true }>;
   getReview(reviewId: string): Promise<ReviewItem>;
 }

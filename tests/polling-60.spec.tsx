@@ -133,3 +133,4 @@ test("AC4 轮询用尽后界面提示「请稍后在复核页查看」", () => {
   expect(note.textContent).toContain("已轮询 60 次");
   expect(note.textContent).toContain("请稍后在复核页查看");
 });
+

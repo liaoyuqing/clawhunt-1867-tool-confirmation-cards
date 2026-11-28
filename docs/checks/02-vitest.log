@@ -1,17 +1,17 @@
 
  RUN  v2.1.9 E:/AI接单/Clawhunt/delivery/work/1867/publish
 
- ✓ tests/polling-60.spec.tsx (7 tests) 87ms
- ✓ tests/five-states.spec.tsx (6 tests) 109ms
- ✓ tests/expire-10min.spec.tsx (5 tests) 230ms
- ✓ tests/param-types.spec.tsx (7 tests) 528ms
- ✓ tests/no-external-send-copy.spec.tsx (5 tests) 379ms
- ✓ tests/double-click-once.spec.tsx (4 tests) 613ms
-   ✓ AC2 连续点击「确认执行」两次只发出 1 个确认请求 318ms
+ ✓ tests/polling-60.spec.tsx (7 tests) 67ms
+ ✓ tests/five-states.spec.tsx (6 tests) 96ms
+ ✓ tests/polling-error.spec.tsx (1 test) 258ms
+ ✓ tests/param-types.spec.tsx (7 tests) 453ms
+ ✓ tests/no-external-send-copy.spec.tsx (5 tests) 321ms
+ ✓ tests/expire-10min.spec.tsx (8 tests) 399ms
+ ✓ tests/double-click-once.spec.tsx (4 tests) 563ms
 
- Test Files  6 passed (6)
-      Tests  34 passed (34)
-   Start at  13:07:45
-   Duration  25.81s (transform 8.25s, setup 2.49s, collect 122.59s, tests 1.95s, environment 4.63s, prepare 665ms)
+ Test Files  7 passed (7)
+      Tests  38 passed (38)
+   Start at  13:47:32
+   Duration  24.61s (transform 7.54s, setup 3.24s, collect 132.70s, tests 2.15s, environment 5.88s, prepare 775ms)
 
-VITEST_EXIT=0
+EXIT=0

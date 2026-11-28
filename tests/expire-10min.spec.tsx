@@ -74,3 +74,50 @@ test("过期后「修改参数」不可展开", () => {
   fireEvent.click(screen.getByTestId("toggle-params"));
   expect(screen.queryByTestId("params-panel")).toBeNull();
 });
+
+test("服务端按事件的 expires_at 判定过期：客户端时钟被拨回也无法确认", async () => {
+  // 服务端时钟固定在 +11 分钟；客户端时钟被拨回到卡片创建时刻
+  const serverNow = Date.parse("2026-11-28T10:03:00.000Z");
+  const handle = createMockApi({ latencyMs: 5, now: () => serverNow });
+  const event = makeEvent();
+  render(<ToolConfirmCard event={event} api={handle.api} />);
+
+  fireEvent.click(screen.getByTestId("confirm-button"));
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  expect(handle.countOf("confirm")).toBe(1);
+  expect(screen.queryByTestId("review-progress-card")).toBeNull();
+  expect(screen.getByTestId("tool-confirm-card").getAttribute("data-state")).toBe("expired");
+  expect(screen.getByTestId("expired-note").textContent).toBe("已过期，请重新发起");
+});
+
+test("服务端拒绝过期确认时不产生复核条目（不会走到复核卡）", async () => {
+  const serverNow = Date.parse("2026-11-28T10:02:30.000Z");
+  const handle = createMockApi({ latencyMs: 5, now: () => serverNow });
+  render(<ToolConfirmCard event={makeEvent()} api={handle.api} />);
+
+  fireEvent.click(screen.getByTestId("confirm-button"));
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  expect(handle.reviews.size).toBe(0);
+});
+
+test("同一事件重复确认被服务端幂等扣住：只生成 1 条复核条目", async () => {
+  const handle = createMockApi({ latencyMs: 5 });
+  const event = makeEvent();
+  render(<ToolConfirmCard event={event} api={handle.api} />);
+
+  fireEvent.click(screen.getByTestId("confirm-button"));
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  // 直接对同一 event_id 再确认一次（模拟重放），服务端返回原复核条目
+  const again = await handle.api.confirm(event.event_id, {}, event.expires_at);
+  expect(handle.reviews.size).toBe(1);
+  expect(again.review.review_id).toBe([...handle.reviews.keys()][0]);
+});

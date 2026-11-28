@@ -37,11 +37,11 @@ npm install
 # 预期：added N packages，退出码 0
 
 npm run dev
-# 预期：VITE v5.4.21  ready，输出 Local: http://localhost:5187/
+# 预期：VITE v5.4.21  ready，输出一行 Local 地址（端口 5187）
 # 浏览器打开该地址，?state=pending|reviewing|approved|rejected|expired 可切 5 种状态
 
 npm test
-# 预期：Test Files  6 passed (6) / Tests  34 passed (34)，退出码 0
+# 预期：Test Files  7 passed (7) / Tests  38 passed (38)，退出码 0
 
 npm run typecheck
 # 预期：无输出，退出码 0
@@ -54,7 +54,7 @@ npm run build
 
 ```bash
 npm run build
-npm run preview          # 预期 Local: http://localhost:4187/
+npm run preview          # 预期退出码 0，预览地址端口 4187
 # 另开一个终端：
 npm run shots            # 预期逐行打印 data-state / 计数 / 截图文件名，最后写 docs/checks/ac1-five-states.log
 ```
@@ -65,7 +65,7 @@ npm run shots            # 预期逐行打印 data-state / 计数 / 截图文件
 
 | 方法 | 语义 | 请求 | 响应 |
 | --- | --- | --- | --- |
-| `confirm(eventId, params)` | 确认执行，生成草稿并进入复核队列 | 事件 id + 用户改过的参数 | `{ review: { review_id, status: "pending", reviewer_role, draft_id, draft_route, updated_at } }` |
+| `confirm(eventId, params, expiresAt)` | 确认执行，生成草稿并进入复核队列 | 事件 id + 参数 + 事件自带的 expires_at | `{ review: { review_id, status: "pending", reviewer_role, draft_id, draft_route, updated_at } }` |
 | `reject(eventId)` | 取消，不创建草稿 | 事件 id | `{ ok: true }` |
 | `getReview(reviewId)` | 轮询复核状态 | 复核条目编号 | `{ review_id, status: "pending" \| "approved" \| "rejected", reviewer_role, reject_reason?, updated_at }` |
 
@@ -73,7 +73,8 @@ npm run shots            # 预期逐行打印 data-state / 计数 / 截图文件
 
 - `confirm` 必须服务端幂等：同一 `event_id` 重复提交只返回同一条复核条目，不新建。前端已用同步守卫 + 加载态双重防重（AC2）。
 - `tool_confirmation_required` 事件字段见 `src/types.ts` 的 `ToolConfirmationEvent`：`event_id`、`tool_name`、`tool_label`、`target`、`params_schema`、`params`、`created_at`、`expires_at`、`confirmed`。
-- `expires_at` 由服务端下发（创建时间 + 10 分钟）；前端只做展示与本地拦截，过期判定以服务端为准。
+- `expires_at` 由服务端随事件下发；前端倒计时只用于提示，**过期判定以服务端为准**：服务端按 `expires_at` 拒绝（`code=expired`），前端收到即把卡片置为过期态，客户端时钟被拨动也不影响结果。
+- 轮询单次失败不终止：记录错误并在界面提示「会在下一轮自动重试」，仍走到第 60 次才停。
 - 复核条目状态只认 `pending / approved / rejected` 三值；前端把 `pending` 展示为「待复核」。
 - `params_schema` 若出现 string / enum / integer / date 之外的类型，前端降级为只读文本展示，不崩溃（向前兼容）。
 
@@ -84,18 +85,19 @@ npm run shots            # 预期逐行打印 data-state / 计数 / 截图文件
 | 1 | 5 种状态各有一张截图 | `npm run shots`，逐状态截图 | `docs/screenshots/state-{pending,reviewing,approved,rejected,expired}.png` + `docs/checks/ac1-five-states.log` |
 | 2 | 快速连点「确认执行」两次只发出 1 个请求（组件测试） | `npx vitest run tests/double-click-once.spec.tsx` | `tests/double-click-once.spec.tsx`（4 用例）+ `docs/checks/ac2-double-click.log` |
 | 3 | 枚举字段渲染为下拉框、整数字段拒绝小数（组件测试） | `npx vitest run tests/param-types.spec.tsx` | `tests/param-types.spec.tsx`（7 用例）+ `docs/checks/ac3-param-types.log` |
-| 4 | 轮询到第 60 次后停止并提示稍后在复核页查看（单元测试） | `npx vitest run tests/polling-60.spec.tsx` | `tests/polling-60.spec.tsx`（7 用例）+ `docs/checks/ac4-polling-60.log` |
+| 4 | 轮询到第 60 次后停止并提示稍后在复核页查看（单元测试） | `npx vitest run tests/polling-60.spec.tsx tests/polling-error.spec.tsx` | `tests/polling-60.spec.tsx`（7 用例）+ `tests/polling-error.spec.tsx`（1 用例）+ `docs/checks/ac4-polling-60.log` |
+| 加固 | 过期以服务端 `expires_at` 为准、同一 `event_id` 幂等 | `npx vitest run tests/expire-10min.spec.tsx` | `tests/expire-10min.spec.tsx`（8 用例）+ 该文件同 log |
 
 ## 五、实测数字
 
 | 项 | 值 | 来源 |
 | --- | --- | --- |
-| 测试文件数 | 6 | `docs/checks/02-vitest.log` |
-| 测试用例数 | 34 全通过 | 同上 |
+| 测试文件数 | 7 | `docs/checks/02-vitest.log` |
+| 测试用例数 | 38 全通过 | 同上 |
 | TypeScript 类型检查 | `tsc --noEmit` 退出码 0 | `docs/checks/03-tsc.log` |
 | 生产构建 | 退出码 0，js 471.63 kB / gzip 148.10 kB，css 164.69 kB | `docs/checks/04-vite-build.log` |
 | 截图数量 | 9 张（5 种状态 + 参数表单 3 张 + 连点后 1 张） | `docs/screenshots/screenshots.txt` |
-| 源码规模 | src 10 个文件 1144 行；tests 6 个用例文件 602 行 | `find` + `wc -l` |
+| 源码规模 | src 10 个文件 1144 行；tests 7 个用例文件 700+ 行 | `find` + `wc -l` |
 
 ## 六、目录结构
 
@@ -114,7 +116,7 @@ src/
     useReviewPolling.ts          5 秒 × 60 次轮询
   lib/
     mockApi.ts                   确认/拒绝/查询三接口的幂等桩
-tests/                           6 个用例文件 34 个用例
+tests/                           7 个用例文件 38 个用例
 mock/                            5 种状态的演示数据
 docs/checks/                     测试与构建原始日志、逐条 AC 证据
 docs/screenshots/                9 张截图 + 清单
